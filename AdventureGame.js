@@ -699,7 +699,7 @@ if (require.main === module) {
           } else if (choiceNum === 2) {
             move(choiceNum);
           } else if (choiceNum === 3) {
-            showStatus();
+            move(choiceNum);
           } else if (choiceNum === 4) {
             useItem();
           } else if (choiceNum === 5) {
