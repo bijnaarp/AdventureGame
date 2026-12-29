@@ -206,49 +206,189 @@ function hasItemType(type) {
 }
 
 /**
- * Handles monster battles
- * Checks if player has weapon and manages combat results
- * @returns {boolean} true if player wins, false if they retreat
+ * Handles regular monster and dragon battles
+ * Automatically selects the best weapon and armor
+ * Calculates damage and armor protection
+ *
+ * @param {boolean} isDragon - True for dragon battles
+ * @returns {boolean} True if player wins, false otherwise
  */
-function handleCombat() {
+function handleCombat(isDragon = false) {
+
+    // ===========================
+    // Monster Stats
+    // ===========================
+
+    let monsterHealth;
+    let monsterDamage;
+    let monsterName;
+
+    if (isDragon) {
+        monsterName = "Dragon";
+        monsterHealth = 50;
+        monsterDamage = 20;
+
+        console.log("\nA mighty Dragon appears!");
+        console.log("Prepare for a difficult battle!");
+
+    } else {
+        monsterName = "Monster";
+        monsterHealth = 20;
+        monsterDamage = 10;
+
+        console.log("\nA wild Monster appears!");
+    }
+
+    // ===========================
+    // Automatic Equipment Selection
+    // ===========================
 
     const bestWeapon = getBestItem("weapon");
     const bestArmor = getBestItem("armor");
 
-    if (bestWeapon) {
-
-        console.log(
-            "\nYou attack with your " + bestWeapon.name + "!"
-        );
-
-        console.log(
-            "You deal " + bestWeapon.effect + " damage!"
-        );
-
-        if (bestArmor) {
-            console.log(
-                "Your " + bestArmor.name +
-                " provides " + bestArmor.effect +
-                " protection!"
-            );
-        }
-
-        console.log("Victory! You found 10 gold!");
-
-        playerGold += 10;
-
-        return true;
-
-    } else {
-
-        console.log(
-            "Without a weapon, you must retreat!"
-        );
+    // Check if player has a weapon
+    if (!bestWeapon) {
+        console.log("\nYou have no weapon!");
+        console.log("You must retreat!");
 
         updateHealth(-20);
 
         return false;
     }
+
+    // Check equipment requirements for dragon
+    if (isDragon && !hasGoodEquipment()) {
+        console.log("\nYour equipment is not strong enough!");
+        console.log("You need a Steel Sword and armor to fight the Dragon!");
+
+        return false;
+    }
+
+    // Display equipped weapon
+    console.log("\n=== EQUIPMENT ===");
+
+    console.log(
+        "Weapon: " + bestWeapon.name +
+        " (Damage: " + bestWeapon.effect + ")"
+    );
+
+    // Display equipped armor
+    if (bestArmor) {
+        console.log(
+            "Armor: " + bestArmor.name +
+            " (Protection: " + bestArmor.effect + ")"
+        );
+    } else {
+        console.log("Armor: None");
+    }
+
+    // ===========================
+    // Damage Calculations
+    // ===========================
+
+    const weaponDamage = bestWeapon.effect;
+
+    const armorProtection = bestArmor
+        ? bestArmor.effect
+        : 0;
+
+    console.log("\n=== BATTLE START ===");
+
+    console.log(monsterName + " Health: " + monsterHealth);
+    console.log("Player Health: " + playerHealth);
+
+    // ===========================
+    // Combat Loop
+    // ===========================
+
+    while (monsterHealth > 0 && playerHealth > 0) {
+
+        // Player attacks monster
+        console.log("\nYou attack the " + monsterName + "!");
+
+        monsterHealth -= weaponDamage;
+
+        if (monsterHealth < 0) {
+            monsterHealth = 0;
+        }
+
+        console.log(
+            "You deal " + weaponDamage + " damage!"
+        );
+
+        console.log(
+            monsterName + " Health: " + monsterHealth
+        );
+
+        // Check if monster is defeated
+        if (monsterHealth <= 0) {
+
+            console.log(
+                "\nYou defeated the " + monsterName + "!"
+            );
+
+            if (isDragon) {
+                console.log(
+                    "Congratulations! You defeated the Dragon!"
+                );
+
+                console.log(
+                    "You saved the kingdom!"
+                );
+
+            } else {
+                console.log(
+                    "Victory! You found 10 gold!"
+                );
+
+                playerGold += 10;
+            }
+
+            return true;
+        }
+
+        // ===========================
+        // Monster Attacks Player
+        // ===========================
+
+        console.log(
+            "\nThe " + monsterName + " attacks you!"
+        );
+
+        // Calculate reduced damage
+        const damageTaken = Math.max(
+            1,
+            monsterDamage - armorProtection
+        );
+
+        // Calculate actual protection received
+        const damageBlocked = monsterDamage - damageTaken;
+
+        console.log(
+            "Monster attack damage: " + monsterDamage
+        );
+
+        console.log(
+            "Armor blocked: " + damageBlocked + " damage"
+        );
+
+        console.log(
+            "You take " + damageTaken + " damage!"
+        );
+
+        // Update player health
+        updateHealth(-damageTaken);
+
+        // Check if player is defeated
+        if (playerHealth <= 0) {
+
+            console.log("\nYou have been defeated!");
+
+            return false;
+        }
+    }
+
+    return false;
 }
 
 /**
@@ -480,9 +620,10 @@ function move(choiceNum) {
             console.log("\nYou venture into the forest...");
             validMove = true;
             
-            // Trigger combat when entering forest
+            // Trigger regular monster combat
             console.log("\nA monster appears!");
-            if (!handleCombat()) {
+
+            if (!handleCombat(false)) {
                 currentLocation = "village";
             }
         }
