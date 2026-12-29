@@ -13,11 +13,6 @@ let playerHealth = 100;
 let playerGold = 20;  // Starting gold
 let currentLocation = "village";
 
-// Weapon damage (starts at 0 until player buys a sword)
-let weaponDamage = 0;      // Base weapon damage
-let monsterDefense = 5;    // Monster's defense value
-let healingPotionValue = 30;  // How much health is restored
-
 // =========================================
 // START Lab: Enhanced Item System
 // =========================================
