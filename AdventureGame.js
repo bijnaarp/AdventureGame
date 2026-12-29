@@ -38,8 +38,84 @@ const sword = {
     description: "A sturdy blade for combat"
 };
 
+// Wooden Shield
+const shield = {
+    name: "Wooden Shield",
+    type: "armor",
+    value: 8,
+    effect: 5,
+    description: "Reduces damage taken in combat"
+};
+
+// Steel Sword
+const steelSword = {
+    name: "Steel Sword",
+    type: "weapon",
+    value: 20,
+    effect: 20,
+    description: "A stronger blade that deals more damage"
+};
+
+// Iron Shield
+const ironShield = {
+    name: "Iron Shield",
+    type: "armor",
+    value: 15,
+    effect: 20,
+    description: "Provides better protection than a wooden shield"
+};
+
 // Create empty inventory array (from previous lab)
 let inventory = [];  // Will now store item objects instead of strings
+
+/**
+ * Returns all inventory items matching a specific type
+ * @param {string} type The item type ("weapon", "armor", or "potion")
+ * @returns {Array} Array of matching items
+ */
+function getItemsByType(type) {
+    return inventory.filter(item => item.type === type);
+}
+
+/**
+ * Finds the best item of a specified type
+ * @param {string} type The item type
+ * @returns {Object|null} Best item or null
+ */
+function getBestItem(type) {
+    const itemsByType = getItemsByType(type);
+
+    if (itemsByType.length === 0) {
+        return null;
+    }
+
+    return itemsByType.reduce((bestItem, currentItem) => {
+        return currentItem.effect > bestItem.effect
+            ? currentItem
+            : bestItem;
+    });
+}
+
+/**
+ * Checks if the player has good enough equipment
+ * to face the dragon
+ * @returns {boolean} True if properly equipped
+ */
+function hasGoodEquipment() {
+    const weapons = getItemsByType("weapon");
+    const armors = getItemsByType("armor");
+
+    // Check if player owns a Steel Sword
+    const hasSteelSword = weapons.some(
+        weapon => weapon.name === "Steel Sword"
+    );
+
+    // Check if player owns any armor
+    const hasArmor = armors.length > 0;
+
+    // Player needs both a Steel Sword and armor
+    return hasSteelSword && hasArmor;
+}
 
 // ===========================
 // Display Functions
@@ -135,18 +211,42 @@ function hasItemType(type) {
  * @returns {boolean} true if player wins, false if they retreat
  */
 function handleCombat() {
-    // Updated to check for item type instead of specific string
-    if (hasItemType("weapon")) {
-        // Find the weapon to get its properties
-        let weapon = inventory.find(item => item.type === "weapon");
-        console.log("You attack with your " + weapon.name + "!");
-        console.log("You deal " + weapon.effect + " damage!");
+
+    const bestWeapon = getBestItem("weapon");
+    const bestArmor = getBestItem("armor");
+
+    if (bestWeapon) {
+
+        console.log(
+            "\nYou attack with your " + bestWeapon.name + "!"
+        );
+
+        console.log(
+            "You deal " + bestWeapon.effect + " damage!"
+        );
+
+        if (bestArmor) {
+            console.log(
+                "Your " + bestArmor.name +
+                " provides " + bestArmor.effect +
+                " protection!"
+            );
+        }
+
         console.log("Victory! You found 10 gold!");
+
         playerGold += 10;
+
         return true;
+
     } else {
-        console.log("Without a weapon, you must retreat!");
+
+        console.log(
+            "Without a weapon, you must retreat!"
+        );
+
         updateHealth(-20);
+
         return false;
     }
 }
@@ -240,17 +340,59 @@ function checkInventory() {
  * Handles purchasing items at the blacksmith
  */
 function buyFromBlacksmith() {
-    if (playerGold >= sword.value) {
-        console.log("\nBlacksmith: 'A fine blade for a brave adventurer!'");
-        playerGold -= sword.value;
-        
-        // Add sword object to inventory instead of just the name
-        inventory.push({...sword}); // Create a copy of the sword object
-        
-        console.log("You bought a " + sword.name + " for " + sword.value + " gold!");
+
+    const blacksmithItems = [
+        sword,
+        shield,
+        steelSword,
+        ironShield
+    ];
+
+    console.log("\n=== BLACKSMITH SHOP ===");
+
+    blacksmithItems.forEach((item, index) => {
+        console.log(
+            (index + 1) + ". " +
+            item.name + " - " +
+            item.value + " gold"
+        );
+    });
+
+    const choice = readline.question(
+        "\nEnter item number to purchase (or 0 to cancel): "
+    );
+
+    const itemNumber = Number(choice);
+
+    if (choice.trim() === "" ||
+        !Number.isInteger(itemNumber) ||
+        itemNumber < 0 ||
+        itemNumber > blacksmithItems.length) {
+        console.log("Invalid choice!");
+        return;
+    }
+
+    if (itemNumber === 0) {
+        console.log("You leave the shop.");
+        return;
+    }
+
+    const selectedItem = blacksmithItems[itemNumber - 1];
+
+    if (playerGold >= selectedItem.value) {
+
+        playerGold -= selectedItem.value;
+
+        inventory.push({...selectedItem});
+
+        console.log(
+            "\nYou purchased " + selectedItem.name + "!"
+        );
+
         console.log("Gold remaining: " + playerGold);
+
     } else {
-        console.log("\nBlacksmith: 'Come back when you have more gold!'");
+        console.log("\nYou don't have enough gold!");
     }
 }
 
