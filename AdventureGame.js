@@ -373,8 +373,7 @@ function handleCombat(isDragon = false) {
             );
 
             if (isDragon) {
-                return true
-                );
+                return true;
 
             } else {
                 console.log(
